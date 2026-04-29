@@ -38,13 +38,21 @@ def local_css(file_name):
 
 local_css("style.css")
 
+def rgba_to_hex(rgba_str):
+    import re
+    match = re.match(r'rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*[\d.]*)?\)', rgba_str)
+    if match:
+        r, g, b = int(match.group(1)), int(match.group(2)), int(match.group(3))
+        return f'#{r:02x}{g:02x}{b:02x}'
+    return rgba_str
+
 THEMES = {
     "modern_blue": {
         "name": "现代蓝",
         "colors": ['#007AFF', '#5AC8FA', '#34C759', '#FF9500', '#FF3B30', '#AF52DE'],
         "bg_color": '#f0f0f4',
         "paper_bgcolor": '#ffffff',
-        "grid_color": 'rgba(0, 122, 255, 0.1)',
+        "grid_color": '#cce0ff',
         "font_color": '#1D3557'
     },
     "dark": {
@@ -52,7 +60,7 @@ THEMES = {
         "colors": ['#667eea', '#764ba2', '#f093fb', '#f5576c', '#4facfe', '#00f2fe'],
         "bg_color": '#1a1a2e',
         "paper_bgcolor": '#16213e',
-        "grid_color": 'rgba(102, 126, 234, 0.2)',
+        "grid_color": '#4a5568',
         "font_color": '#e0e0e0'
     },
     "warm": {
@@ -60,7 +68,7 @@ THEMES = {
         "colors": ['#FF6B6B', '#FFA07A', '#FFD93D', '#6BCB77', '#4D96FF', '#9B59B6'],
         "bg_color": '#FFF5E6',
         "paper_bgcolor": '#ffffff',
-        "grid_color": 'rgba(255, 107, 107, 0.1)',
+        "grid_color": '#ffcccc',
         "font_color": '#2C3E50'
     },
     "green": {
@@ -68,7 +76,7 @@ THEMES = {
         "colors": ['#11998e', '#38ef7d', '#00b09b', '#96c93d', '#a8e063', '#56ab2f'],
         "bg_color": '#E8F5E9',
         "paper_bgcolor": '#ffffff',
-        "grid_color": 'rgba(17, 153, 142, 0.1)',
+        "grid_color": '#ccf5e9',
         "font_color": '#1B5E20'
     }
 }
@@ -339,7 +347,7 @@ def data_overview():
         with tab1:
             st.subheader("数据预览")
             rows_to_show = st.slider("显示行数", 5, min(100, len(data)), 10)
-            st.dataframe(data.head(rows_to_show), use_container_width=True)
+            st.dataframe(data.head(rows_to_show), width='stretch')
         
         with tab2:
             st.subheader("数据类型")
@@ -349,13 +357,13 @@ def data_overview():
                 '非空值数量': data.count().values,
                 '唯一值数量': data.nunique().values
             })
-            st.dataframe(dtype_df, use_container_width=True)
+            st.dataframe(dtype_df, width='stretch')
         
         with tab3:
             st.subheader("统计摘要")
             numeric_columns = data.select_dtypes(include=['float64', 'int64']).columns
             if len(numeric_columns) > 0:
-                st.dataframe(data[numeric_columns].describe(), use_container_width=True)
+                st.dataframe(data[numeric_columns].describe(), width='stretch')
             else:
                 st.info("没有数值列可用于统计摘要")
         
@@ -368,13 +376,13 @@ def data_overview():
             })
             missing_data = missing_data[missing_data['缺失值数量'] > 0].sort_values('缺失值数量', ascending=False)
             if len(missing_data) > 0:
-                st.dataframe(missing_data, use_container_width=True)
+                st.dataframe(missing_data, width='stretch')
                 
                 fig = px.bar(missing_data, x='列名', y='缺失值比例', 
                              title='缺失值比例分布',
                              color='缺失值比例',
                              color_continuous_scale='RdYlGn_r')
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width='stretch')
             else:
                 st.success("数据中没有缺失值！")
         
@@ -562,7 +570,7 @@ def data_cleaning():
                 st.warning(f"在 {outlier_col} 中检测到 {len(outliers)} 个异常值")
                 st.write(f"范围: {lower_bound:.2f} - {upper_bound:.2f}")
                 
-                st.dataframe(outliers[[outlier_col]], use_container_width=True)
+                st.dataframe(outliers[[outlier_col]], width='stretch')
                 
                 col1, col2, col3 = st.columns(3)
                 with col1:
@@ -695,7 +703,7 @@ def data_analysis():
             })
             
             full_stats = pd.concat([desc_stats, additional_stats.T])
-            st.dataframe(full_stats, use_container_width=True)
+            st.dataframe(full_stats, width='stretch')
             
             st.markdown("**分布可视化**")
             col_to_plot = st.selectbox("选择列查看分布", numeric_columns, key="dist_col")
@@ -714,7 +722,7 @@ def data_analysis():
             
             fig.update_layout(height=400, showlegend=False,
                              title_text=f"{col_to_plot} 的分布分析")
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
         
         if len(categorical_columns) > 0:
             st.markdown("**分类列统计**")
@@ -727,11 +735,11 @@ def data_analysis():
                 '计数': value_counts,
                 '百分比': value_percent.round(2)
             })
-            st.dataframe(cat_stats, use_container_width=True)
+            st.dataframe(cat_stats, width='stretch')
             
             fig = px.bar(value_counts, title=f'{cat_col} 分布',
                         color=value_counts.values, color_continuous_scale='Viridis')
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
     
     with tab2:
         st.subheader("相关性分析（含显著性标注）")
@@ -744,10 +752,10 @@ def data_analysis():
             corr_matrix, p_matrix = calculate_correlation_significance(data, numeric_columns)
             
             st.markdown("**相关系数矩阵**")
-            st.dataframe(corr_matrix.round(4), use_container_width=True)
+            st.dataframe(corr_matrix.round(4), width='stretch')
             
             st.markdown("**P值矩阵（显著性检验）**")
-            st.dataframe(p_matrix.round(4), use_container_width=True)
+            st.dataframe(p_matrix.round(4), width='stretch')
             
             st.markdown("**相关性热力图（含显著性标注）**")
             
@@ -781,7 +789,7 @@ def data_analysis():
                 title="相关性热力图（* p<0.05, ** p<0.01, *** p<0.001）"
             )
             
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
             
             st.markdown("**显著性标注说明**:")
             st.write("- `***` : p < 0.001 (极显著)")
@@ -812,7 +820,7 @@ def data_analysis():
                 fig = px.scatter(valid_data, x=col1, y=col2, 
                                 trendline="ols",
                                 title=f'{col1} vs {col2} 散点图')
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width='stretch')
     
     with tab3:
         st.subheader("时间序列分析")
@@ -857,7 +865,7 @@ def data_analysis():
             aggregated_data = time_series_aggregation(data, date_col, value_col, freq)
             
             st.markdown("**聚合数据**")
-            st.dataframe(aggregated_data, use_container_width=True)
+            st.dataframe(aggregated_data, width='stretch')
             
             st.markdown("**趋势分析**")
             trend_data, slope, intercept = calculate_trend(aggregated_data.reset_index(), '总和')
@@ -888,7 +896,7 @@ def data_analysis():
                 hovermode='x unified'
             )
             
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
             
             col_m1, col_m2, col_m3 = st.columns(3)
             with col_m1:
@@ -912,7 +920,7 @@ def data_analysis():
                     fig_decomp.add_trace(go.Scatter(x=result.resid.index, y=result.resid, name='残差'), row=4, col=1)
                     
                     fig_decomp.update_layout(height=800, title_text='时间序列季节性分解')
-                    st.plotly_chart(fig_decomp, use_container_width=True)
+                    st.plotly_chart(fig_decomp, width='stretch')
                 except Exception as e:
                     st.warning(f"季节性分解失败: {str(e)}")
     
@@ -964,7 +972,7 @@ def data_analysis():
                     )
                 
                 st.markdown("**透视表结果**")
-                st.dataframe(pivot, use_container_width=True)
+                st.dataframe(pivot, width='stretch')
                 
                 st.markdown("**透视表可视化**")
                 chart_type = st.radio("图表类型", ["柱状图", "折线图", "热力图"], horizontal=True)
@@ -990,7 +998,7 @@ def data_analysis():
                             fig = px.line(pivot_melted, x=index_col, y='value', color=columns_col, markers=True,
                                          title=f'{agg_func} of {values_col} by {index_col} and {columns_col}')
                 
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width='stretch')
                 
             except Exception as e:
                 st.error(f"创建透视表时出错: {str(e)}")
@@ -1026,7 +1034,7 @@ def data_analysis():
             grouped_data = data.groupby(group_col)[agg_col].agg(agg_func_map[agg_func]).reset_index()
             grouped_data = grouped_data.sort_values(by=agg_col, ascending=False)
             
-            st.dataframe(grouped_data, use_container_width=True)
+            st.dataframe(grouped_data, width='stretch')
             
             col1, col2 = st.columns(2)
             
@@ -1034,12 +1042,12 @@ def data_analysis():
                 fig_bar = px.bar(grouped_data, x=group_col, y=agg_col,
                                 title=f'{group_col} 分组的 {agg_col} {agg_func}',
                                 color=group_col)
-                st.plotly_chart(fig_bar, use_container_width=True)
+                st.plotly_chart(fig_bar, width='stretch')
             
             with col2:
                 fig_pie = px.pie(grouped_data, names=group_col, values=agg_col,
                                  title=f'{agg_col} 按 {group_col} 分布')
-                st.plotly_chart(fig_pie, use_container_width=True)
+                st.plotly_chart(fig_pie, width='stretch')
 
 def data_visualization():
     st.title("数据可视化")
@@ -1184,7 +1192,7 @@ def data_visualization():
                     yaxis=dict(showgrid=True, gridcolor=theme['grid_color'])
                 )
                 
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width='stretch')
                 
                 col1, col2 = st.columns(2)
                 with col1:
@@ -1279,7 +1287,7 @@ def data_visualization():
             fig_comb.update_yaxes(title_text=y1_col, secondary_y=False)
             fig_comb.update_yaxes(title_text=y2_col, secondary_y=True)
             
-            st.plotly_chart(fig_comb, use_container_width=True)
+            st.plotly_chart(fig_comb, width='stretch')
             
             st.markdown("**自定义双轴图配置**")
             col1, col2 = st.columns(2)
@@ -1312,7 +1320,7 @@ def data_visualization():
                 fig_custom.update_yaxes(title_text=y1_col, secondary_y=False)
                 fig_custom.update_yaxes(title_text=y2_col, secondary_y=True)
                 
-                st.plotly_chart(fig_custom, use_container_width=True)
+                st.plotly_chart(fig_custom, width='stretch')
         else:
             st.warning("需要至少两个数值列来创建双轴图")
     
@@ -1382,7 +1390,7 @@ def data_visualization():
                         showlegend=False
                     )
                     
-                    st.plotly_chart(fig_subplots, use_container_width=True)
+                    st.plotly_chart(fig_subplots, width='stretch')
         else:
             st.warning("需要数值列来创建多子图")
     
@@ -1435,7 +1443,7 @@ def data_visualization():
                                        title=f'{drill_agg} of {drill_value} by {current_category}',
                                        text_auto=True)
                     
-                    st.plotly_chart(fig_drill, use_container_width=True)
+                    st.plotly_chart(fig_drill, width='stretch')
                 
                 with col2:
                     st.markdown(f"**点击下方数据进行下钻**")
@@ -1471,7 +1479,7 @@ def data_visualization():
                     
                     detail_df = st.session_state.get('detail_data', pd.DataFrame())
                     if not detail_df.empty:
-                        st.dataframe(detail_df, use_container_width=True)
+                        st.dataframe(detail_df, width='stretch')
                         
                         st.metric("明细记录数", len(detail_df))
                         
@@ -1530,17 +1538,17 @@ def advanced_analysis():
                                                  color='Cluster',
                                                  title=f'K-Means 聚类结果 (n={n_clusters})',
                                                  color_discrete_sequence=qualitative.Plotly)
-                        st.plotly_chart(fig_cluster, use_container_width=True)
+                        st.plotly_chart(fig_cluster, width='stretch')
                     
                     with col2:
                         cluster_stats = cluster_data.groupby('Cluster')[cluster_cols].agg(['mean', 'count'])
                         st.markdown("**聚类统计**")
-                        st.dataframe(cluster_stats, use_container_width=True)
+                        st.dataframe(cluster_stats, width='stretch')
                     
                     st.markdown("**聚类中心**")
                     centers = pd.DataFrame(kmeans.cluster_centers_, columns=cluster_cols)
                     centers['Cluster'] = [f'Cluster {i}' for i in range(n_clusters)]
-                    st.dataframe(centers, use_container_width=True)
+                    st.dataframe(centers, width='stretch')
                     
                 except Exception as e:
                     st.error(f"聚类分析失败: {str(e)}")
@@ -1572,7 +1580,7 @@ def advanced_analysis():
                     grouped = grouped.reset_index()
                     
                     st.markdown("**分组聚合结果**")
-                    st.dataframe(grouped, use_container_width=True)
+                    st.dataframe(grouped, width='stretch')
                     
                     if len(group_cols) == 1 and len(value_cols) >= 1:
                         st.markdown("**可视化**")
@@ -1583,7 +1591,7 @@ def advanced_analysis():
                                             y=[f"{v}_sum" for v in value_cols if f"{v}_sum" in grouped.columns],
                                             title=f"按 {group_cols[0]} 分组的总和",
                                             barmode='group')
-                            st.plotly_chart(fig_bar, use_container_width=True)
+                            st.plotly_chart(fig_bar, width='stretch')
                         
                         with chart_col2:
                             if len(value_cols) >= 2:
@@ -1593,7 +1601,7 @@ def advanced_analysis():
                                                          color=group_cols[0] if group_cols else None,
                                                          size=f"{value_cols[0]}_count" if f"{value_cols[0]}_count" in grouped.columns else None,
                                                          title=f"{value_cols[0]} vs {value_cols[1]} 散点图")
-                                st.plotly_chart(fig_scatter, use_container_width=True)
+                                st.plotly_chart(fig_scatter, width='stretch')
                 except Exception as e:
                     st.error(f"分组聚合失败: {str(e)}")
     
@@ -1705,7 +1713,7 @@ def template_management():
             st.markdown("**背景设置**")
             bg_color = st.color_picker("背景色", value="#f0f0f4")
             paper_bgcolor = st.color_picker("纸张背景色", value="#ffffff")
-            grid_color = st.color_picker("网格线颜色", value="rgba(0, 122, 255, 0.1)")
+            grid_color = st.color_picker("网格线颜色", value="#cce0ff")
             font_color = st.color_picker("字体颜色", value="#1D3557")
         
         col_btn1, col_btn2 = st.columns(2)
@@ -1737,7 +1745,7 @@ def template_management():
                     font=dict(color=custom_theme['font_color'])
                 )
                 
-                st.plotly_chart(fig_preview, use_container_width=True)
+                st.plotly_chart(fig_preview, width='stretch')
         
         with col_btn2:
             if st.button("保存自定义主题"):
@@ -1917,7 +1925,7 @@ def data_comparison():
                 })
             
             info_df = pd.DataFrame(info_data)
-            st.dataframe(info_df, use_container_width=True)
+            st.dataframe(info_df, width='stretch')
             
             fig_info = make_subplots(rows=2, cols=2,
                                      subplot_titles=('行数对比', '列数对比', '缺失值对比', '内存占用对比'))
@@ -1943,7 +1951,7 @@ def data_comparison():
             )
             
             fig_info.update_layout(height=600, title_text="文件基本信息对比", showlegend=False)
-            st.plotly_chart(fig_info, use_container_width=True)
+            st.plotly_chart(fig_info, width='stretch')
         
         elif comparison_type == "统计摘要对比":
             st.markdown("**统计摘要对比**")
@@ -1976,7 +1984,7 @@ def data_comparison():
                 
                 if stats_data:
                     stats_df = pd.DataFrame(stats_data)
-                    st.dataframe(stats_df, use_container_width=True)
+                    st.dataframe(stats_df, width='stretch')
                     
                     st.markdown(f"**{selected_col} 分布对比**")
                     
@@ -1989,7 +1997,7 @@ def data_comparison():
                     
                     fig_box.update_layout(title_text=f'{selected_col} 箱线图对比',
                                          yaxis_title=selected_col)
-                    st.plotly_chart(fig_box, use_container_width=True)
+                    st.plotly_chart(fig_box, width='stretch')
                     
                     st.markdown(f"**{selected_col} 统计指标对比**")
                     
@@ -2011,7 +2019,7 @@ def data_comparison():
                         
                         fig_metrics.update_layout(height=400, title_text=f"{selected_col} 统计指标对比",
                                                   showlegend=False)
-                        st.plotly_chart(fig_metrics, use_container_width=True)
+                        st.plotly_chart(fig_metrics, width='stretch')
             else:
                 st.info("没有找到共同的数值列进行对比")
         
@@ -2041,7 +2049,7 @@ def data_comparison():
                 comparison_matrix.append(row)
             
             comparison_df = pd.DataFrame(comparison_matrix)
-            st.dataframe(comparison_df, use_container_width=True)
+            st.dataframe(comparison_df, width='stretch')
             
             st.markdown("**列存在性统计**")
             col_counts = []
@@ -2055,7 +2063,7 @@ def data_comparison():
                 })
             
             col_counts_df = pd.DataFrame(col_counts)
-            st.dataframe(col_counts_df, use_container_width=True)
+            st.dataframe(col_counts_df, width='stretch')
         
         else:
             st.markdown("**自定义对比**")
@@ -2115,7 +2123,7 @@ def data_comparison():
                                             title=f'{agg_func} of {y_col} 对比',
                                             text_auto=True)
                         
-                        st.plotly_chart(fig_compare, use_container_width=True)
+                        st.plotly_chart(fig_compare, width='stretch')
     else:
         st.info("请上传文件以进行数据对比")
 
