@@ -1,8 +1,14 @@
 import streamlit as st
 from streamlit_option_menu import option_menu
-from streamlit_extras.card import card
-from streamlit_extras.metric_cards import style_metric_cards
 import pandas as pd
+
+try:
+    from streamlit_extras.metric_cards import style_metric_cards
+    HAS_METRIC_CARDS = True
+except ImportError:
+    HAS_METRIC_CARDS = False
+    def style_metric_cards():
+        pass
 import plotly.express as px
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
