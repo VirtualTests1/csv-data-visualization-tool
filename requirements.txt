@@ -1,3 +1,13 @@
+streamlit==1.38.0
+streamlit-option-menu==0.3.12
+streamlit-extras==0.4.3
+pandas==2.2.2
+plotly==5.24.1
+openpyxl==3.1.5
+statsmodels==0.14.2
+scikit-learn==1.5.1
+scipy==1.14.1
+numpy==2.1.1
 attrs==24.2.0
 blinker==1.8.2
 cachetools==5.5.0
@@ -17,10 +27,8 @@ MarkupSafe==2.1.5
 mdurl==0.1.2
 more-itertools==10.5.0
 narwhals==1.8.1
-numpy==2.1.1
 packaging==24.1
 pillow==10.4.0
-plotly==5.24.1
 prometheus_client==0.20.0
 protobuf==5.28.1
 pyarrow==17.0.0
@@ -33,7 +41,6 @@ PyYAML==6.0.2
 referencing==0.35.1
 requests==2.32.3
 rpds-py==0.20.0
-scipy==1.14.1
 six==1.16.0
 smmap==5.0.1
 soupsieve==2.6
